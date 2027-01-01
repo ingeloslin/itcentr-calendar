@@ -1,0 +1,768 @@
+/* === Цвета и скругления: меняй здесь === */
+:root {
+  --extra: #2563eb;
+  --danger: #ef4444;
+  --bg: #10201f;
+  --surface: #18302e;
+  --surface-hover: #21403d;
+  --border: #2b4845;
+  --text: #eef5f2;
+  --text-muted: #93aea8;
+  --primary: #7fe0b5;
+  --primary-hover: #65cfa1;
+  --accent: #7fe0b5;
+  --accent-bg: rgba(127,224,181,.15);
+  --warning: #ffc857;
+  --warning-bg: rgba(255,200,87,.16);
+  --weekend-text: #ff8b7d;
+  --radius: 20px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-family: Manrope,system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom));
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* === Шапка === */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  border: 0;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.title-block h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.title-block p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.month-nav button {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 6px 10px;
+  transition: background 0.15s;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+}
+
+.month-nav button:hover {
+  background: var(--surface-hover);
+}
+
+.month-label {
+  font-weight: 600;
+  min-width: 140px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+/* === Карточки выплат === */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  border: 0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.card-title {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.badge-warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.card-amount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.card-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* === Календарь === */
+.calendar-wrapper {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  overflow: visible;
+  border: 0;
+  padding: 10px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.weekdays div:nth-child(6), .weekdays div:nth-child(7) {
+  color: var(--weekend-text);
+}
+
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.day-cell {
+  background: var(--bg);
+  min-height: 104px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.day-cell:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.day-cell.other-month {
+  opacity: 0.4;
+}
+
+.day-cell.worked {
+  border-color: var(--accent);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.day-cell.payday {
+  box-shadow: none;
+  border-color: var(--warning);
+}
+
+.day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.day-num {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.day-cell.is-weekend .day-num {
+  color: var(--weekend-text);
+}
+
+.payday-tag {
+  font-size: 0.65rem;
+  background: var(--warning-bg);
+  color: var(--warning);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.day-body {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.day-pay {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.day-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.mini-tag {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.mini-tag.double {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.mini-tag.ot {
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+}
+
+.mini-tag.extra {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+/* === Легенда и кнопки === */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* === Окно дня === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.switch-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.info-banner {
+  font-size: 0.8rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.info-banner strong {
+  color: var(--accent);
+}
+
+input[type="number"], input[type="text"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  min-height: 44px;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.extras-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.extra-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 34px;
+  gap: 8px;
+  align-items: center;
+}
+
+.remove-extra {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  height: 44px;
+}
+
+.modal-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+
+.modal-total span:last-child {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+button, .day-cell, .switch-row {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:nth-child(3) {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.card:nth-child(3) :is(.card-title, .card-meta, .card-amount) {
+  color: var(--bg);
+}
+
+.card:nth-child(3) .badge {
+  background: rgba(16,32,31,.12);
+  color: var(--bg);
+}
+
+.weekdays, .days-grid {
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 6px;
+}
+
+.day-cell:focus-visible {
+  outline: 2px solid var(--text);
+}
+
+.day-cell.worked, .day-cell.worked:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.day-cell.worked.payday {
+  border-color: var(--warning);
+}
+
+.day-cell.worked :is(.day-num, .day-pay) {
+  color: var(--bg);
+}
+
+.day-cell.worked .mini-tag {
+  background: rgba(16,32,31,.13);
+  color: var(--bg);
+}
+
+.pay-short, .marks {
+  display: none;
+}
+
+.btn-primary, .btn-primary:hover {
+  color: var(--bg);
+}
+
+.toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  margin: auto;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--text);
+  color: var(--bg);
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  font-weight: 600;
+  z-index: 40;
+}
+
+.toast.show {
+  display: flex;
+}
+
+.toast button {
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.day-cell.pop {
+  animation: pop .25s;
+}
+
+.dot-worked {
+  background: var(--accent);
+}
+
+.dot-payday {
+  background: var(--warning);
+}
+
+.dot-extra {
+  background: var(--extra);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+@keyframes pop { 50%{transform:scale(.9)} }
+@media (prefers-reduced-motion:reduce) {.day-cell.pop{animation:none}
+}
+
+/* Переработка и доп. деньги: синие и на отмеченных днях */
+.mini-tag.ot, .mini-tag.extra, .day-cell.worked .mini-tag.ot, .day-cell.worked .mini-tag.extra {
+  background: var(--extra);
+  color: #fff;
+}
+
+/* === Телефон === */
+@media (max-width: 640px) {
+  header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .title-block h1 {
+    font-size: 1.3rem;
+  }
+
+  .title-block p {
+    font-size: .75rem;
+  }
+
+  .month-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .card:nth-child(3) {
+    grid-column: 1/-1;
+    order: -1;
+  }
+
+  .card:nth-child(3) .card-amount {
+    font-size: 2.1rem;
+  }
+
+  .card-amount {
+    font-size: 1.35rem;
+  }
+
+  .card-meta {
+    font-size: .72rem;
+  }
+
+  .calendar-wrapper {
+    padding: 6px;
+    margin: 0 -4px;
+  }
+
+  .weekdays, .days-grid {
+    gap: 3px;
+  }
+
+  .day-cell {
+    min-height: 62px;
+    padding: 5px 2px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .day-top {
+    justify-content: center;
+  }
+
+  .payday-tag, .day-tags, .pay-full {
+    display: none;
+  }
+
+  .pay-short {
+    display: inline;
+  }
+
+  .day-pay {
+    font-size: .72rem;
+  }
+
+  .marks {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    min-height: 6px;
+  }
+
+  .marks i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warning);
+  }
+
+  .marks i.ot, .day-cell.worked .marks i.ot {
+    background: var(--extra);
+  }
+
+  .day-cell.worked .marks i {
+    background: var(--bg);
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    border: 0;
+    max-height: 88dvh;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .modal-actions .btn {
+    flex: 1;
+    padding: 8px 6px;
+  }
+
+  .extra-row {
+    grid-template-columns: 96px minmax(0,1fr) 40px;
+  }
+}

@@ -2,521 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <title>Календарь смен и зарплаты</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-hover: #273549;
-    --border: #334155;
-    --text: #f8fafc;
-    --text-muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --accent: #10b981;
-    --accent-bg: rgba(16, 185, 129, 0.15);
-    --warning: #f59e0b;
-    --warning-bg: rgba(245, 158, 11, 0.15);
-    --danger: #ef4444;
-    --weekend-text: #f43f5e;
-    --radius: 14px;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding: 20px 16px 60px;
-  }
-
-  .container {
-    max-width: 1120px;
-    margin: 0 auto;
-  }
-
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .title-block h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .title-block p {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    margin-top: 4px;
-  }
-
-  .month-nav {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--surface);
-    padding: 6px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-  }
-
-  .month-nav button {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-size: 1.1rem;
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: 8px;
-    transition: background 0.15s;
-  }
-
-  .month-nav button:hover {
-    background: var(--surface-hover);
-  }
-
-  .month-label {
-    font-weight: 600;
-    min-width: 140px;
-    text-align: center;
-    text-transform: capitalize;
-  }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-  }
-
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .card-title {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
-  .badge {
-    font-size: 0.75rem;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-    background: var(--accent-bg);
-    color: var(--accent);
-  }
-
-  .badge-warn {
-    background: var(--warning-bg);
-    color: var(--warning);
-  }
-
-  .card-amount {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 6px;
-  }
-
-  .card-meta {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .calendar-wrapper {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    overflow-x: auto;
-  }
-
-  .weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(110px, 1fr));
-    gap: 8px;
-    margin-bottom: 8px;
-    text-align: center;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .weekdays div:nth-child(6),
-  .weekdays div:nth-child(7) {
-    color: var(--weekend-text);
-  }
-
-  .days-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(110px, 1fr));
-    gap: 8px;
-  }
-
-  .day-cell {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    min-height: 104px;
-    padding: 8px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.1s, border-color 0.15s, background 0.15s;
-    position: relative;
-  }
-
-  .day-cell:hover {
-    border-color: var(--primary);
-    background: #131c31;
-  }
-
-  .day-cell.other-month {
-    opacity: 0.4;
-  }
-
-  .day-cell.worked {
-    border-color: var(--accent);
-    background: rgba(16, 185, 129, 0.08);
-  }
-
-  .day-cell.payday {
-    box-shadow: inset 0 0 0 1px var(--warning);
-  }
-
-  .day-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .day-num {
-    font-weight: 700;
-    font-size: 0.9rem;
-  }
-
-  .day-cell.is-weekend .day-num {
-    color: var(--weekend-text);
-  }
-
-  .payday-tag {
-    font-size: 0.65rem;
-    background: var(--warning-bg);
-    color: var(--warning);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: 600;
-  }
-
-  .day-body {
-    margin-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .day-pay {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .day-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-  }
-
-  .mini-tag {
-    font-size: 0.68rem;
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--text-muted);
-  }
-
-  .mini-tag.double {
-    background: var(--accent-bg);
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .mini-tag.ot {
-    background: rgba(59, 130, 246, 0.18);
-    color: #60a5fa;
-  }
-
-  .mini-tag.extra {
-    background: var(--warning-bg);
-    color: var(--warning);
-  }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 16px;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-
-  .btn {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-
-  .btn:hover {
-    background: var(--surface-hover);
-  }
-
-  .btn-primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
-
-  .btn-primary:hover {
-    background: var(--primary-hover);
-  }
-
-  .btn-danger {
-    color: var(--danger);
-    border-color: rgba(239, 68, 68, 0.3);
-  }
-
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.12);
-  }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.75);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 480px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  }
-
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .modal-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-  }
-
-  .close-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 1.4rem;
-    cursor: pointer;
-    line-height: 1;
-  }
-
-  .form-group {
-    margin-bottom: 16px;
-  }
-
-  .form-group label {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-  }
-
-  .switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--bg);
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-
-  .switch-row input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .info-banner {
-    font-size: 0.8rem;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    margin-bottom: 16px;
-  }
-
-  .info-banner strong {
-    color: var(--accent);
-  }
-
-  input[type="number"],
-  input[type="text"] {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-  }
-
-  input:focus {
-    outline: none;
-    border-color: var(--primary);
-  }
-
-  .extras-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .extra-row {
-    display: grid;
-    grid-template-columns: 110px 1fr 34px;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .remove-extra {
-    background: rgba(239, 68, 68, 0.15);
-    color: var(--danger);
-    border: none;
-    border-radius: 8px;
-    height: 36px;
-    cursor: pointer;
-    font-weight: 700;
-  }
-
-  .modal-total {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg);
-    padding: 12px 14px;
-    border-radius: 10px;
-    margin: 16px 0;
-    font-weight: 600;
-  }
-
-  .modal-total span:last-child {
-    font-size: 1.2rem;
-    color: var(--accent);
-  }
-
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  @media (max-width: 768px) {
-    .weekdays, .days-grid {
-      grid-template-columns: repeat(7, minmax(84px, 1fr));
-      gap: 5px;
-    }
-    .day-cell {
-      min-height: 86px;
-      padding: 6px;
-    }
-    .card-amount {
-      font-size: 1.45rem;
-    }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -552,17 +41,20 @@
 
   <div class="toolbar">
     <div class="legend">
-      <span><i class="dot" style="background: var(--accent);"></i> Отработанный день</span>
-      <span><i class="dot" style="background: var(--warning);"></i> День выплаты (с переносом на пт)</span>
-      <span><i class="dot" style="background: #60a5fa;"></i> Переработка / доп. деньги</span>
+      <span><strong>Двойной тап: смена есть / нет. Один тап: подробности.</strong></span>
+      <span><i class="dot dot-worked"></i> Отработанный день</span>
+      <span><i class="dot dot-payday"></i> День выплаты</span>
+      <span><i class="dot dot-extra"></i> Переработка / доп. деньги</span>
     </div>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <div class="toolbar-actions">
       <button class="btn" id="exportBtn">Экспорт JSON</button>
       <button class="btn" id="importBtn">Импорт JSON</button>
-      <input type="file" id="importFile" accept=".json" style="display:none;">
+      <input type="file" id="importFile" accept=".json" hidden>
     </div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="undoBtn">Отменить</button></div>
 
 <!-- Modal -->
 <div class="modal-backdrop" id="modalBackdrop">
@@ -583,13 +75,13 @@
 
     <div class="form-group">
       <label for="overtimeInput">Переработка (часов × 600 ₽)</label>
-      <input type="number" id="overtimeInput" min="0" step="0.5" placeholder="0">
+      <input type="number" inputmode="decimal" id="overtimeInput" min="0" step="0.5" placeholder="0">
     </div>
 
     <div class="form-group">
       <label>Дополнительные деньги (чаевые, бонусы и т.д.)</label>
       <div class="extras-list" id="extrasList"></div>
-      <button type="button" class="btn" id="addExtraBtn" style="width: 100%;">+ Добавить строку доп. денег</button>
+      <button type="button" class="btn btn-block" id="addExtraBtn">+ Добавить строку доп. денег</button>
     </div>
 
     <div class="modal-total">
@@ -864,21 +356,70 @@
         tagsHtml += `<span class="mini-tag extra">+${extrasSum.toLocaleString("ru-RU")}₽</span>`;
       }
 
+      cell.dataset.key = key;
+      cell.tabIndex = 0;
       cell.innerHTML = `
         <div class="day-top">
           <span class="day-num">${date.getDate()}</span>
           ${isPayday ? `<span class="payday-tag">Выплата</span>` : ""}
         </div>
         <div class="day-body">
-          ${dayTotal > 0 ? `<div class="day-pay">${formatMoney(dayTotal)}</div>` : ""}
+          ${dayTotal > 0 ? `<div class="day-pay"><span class="pay-full">${formatMoney(dayTotal)}</span><span class="pay-short">${shortMoney(dayTotal)}</span></div>` : ""}
           <div class="day-tags">${tagsHtml}</div>
+          <div class="marks">${isPayday ? "<i></i>" : ""}${ot > 0 || extrasSum !== 0 ? '<i class="ot"></i>' : ""}</div>
         </div>
       `;
 
-      cell.addEventListener("click", () => openModal(key));
+      cell.addEventListener("click", () => handleTap(key));
+      cell.addEventListener("keydown", e => { if (e.key === "Enter") openModal(key); });
       grid.appendChild(cell);
     }
   }
+
+  // Быстрая отметка двойным тапом
+  let tapTimer = null, tapKey = null, toastTimer = null, undo = null;
+
+  function shortMoney(n) {
+    return Math.abs(n) < 1000 ? String(n) : (n / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "к";
+  }
+
+  function handleTap(key) {
+    const isDouble = tapTimer !== null && tapKey === key;
+    clearTimeout(tapTimer);
+    tapTimer = null;
+    if (isDouble) return toggleShift(key);
+    tapKey = key;
+    tapTimer = setTimeout(() => { tapTimer = null; openModal(key); }, 280);
+  }
+
+  function toggleShift(key) {
+    const prev = store[key];
+    const entry = { overtime: 0, extras: [], ...prev };
+    entry.worked = !(prev && prev.worked);
+    if (!entry.worked && !Number(entry.overtime) && !entry.extras.length) delete store[key];
+    else store[key] = entry;
+    undo = { key, prev };
+    saveStore();
+    renderAll();
+    const cell = document.querySelector(`[data-key="${key}"]`);
+    if (cell) cell.classList.add("pop");
+    if (navigator.vibrate) navigator.vibrate(30);
+    document.getElementById("toastText").textContent =
+      `${formatShortDate(parseDateKey(key))}: смена ${entry.worked ? "отмечена" : "снята"}`;
+    document.getElementById("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => document.getElementById("toast").classList.remove("show"), 4000);
+  }
+
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (!undo) return;
+    if (undo.prev) store[undo.key] = undo.prev;
+    else delete store[undo.key];
+    undo = null;
+    saveStore();
+    renderAll();
+    document.getElementById("toast").classList.remove("show");
+  });
 
   // Modal logic
   const modalBackdrop = document.getElementById("modalBackdrop");
@@ -915,7 +456,7 @@
     const row = document.createElement("div");
     row.className = "extra-row";
     row.innerHTML = `
-      <input type="number" class="extra-amount" placeholder="Сумма ₽" value="${amount}">
+      <input type="number" inputmode="decimal" class="extra-amount" placeholder="Сумма ₽" value="${amount}">
       <input type="text" class="extra-note" placeholder="Заметка (напр. чаевые)" value="${String(note).replace(/"/g, '&quot;')}">
       <button type="button" class="remove-extra" title="Удалить">×</button>
     `;
