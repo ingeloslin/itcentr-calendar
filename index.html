@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Календарь смен и зарплаты</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #10b981;
+    --accent-bg: rgba(16, 185, 129, 0.15);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.15);
+    --danger: #ef4444;
+    --weekend-text: #f43f5e;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px 16px 60px;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .title-block h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .month-nav button {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+
+  .month-nav button:hover {
+    background: var(--surface-hover);
+  }
+
+  .month-label {
+    font-weight: 600;
+    min-width: 140px;
+    text-align: center;
+    text-transform: capitalize;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  .badge-warn {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .card-amount {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .card-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .calendar-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(110px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .weekdays div:nth-child(6),
+  .weekdays div:nth-child(7) {
+    color: var(--weekend-text);
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(110px, 1fr));
+    gap: 8px;
+  }
+
+  .day-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 104px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .day-cell:hover {
+    border-color: var(--primary);
+    background: #131c31;
+  }
+
+  .day-cell.other-month {
+    opacity: 0.4;
+  }
+
+  .day-cell.worked {
+    border-color: var(--accent);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .day-cell.payday {
+    box-shadow: inset 0 0 0 1px var(--warning);
+  }
+
+  .day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-num {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .day-cell.is-weekend .day-num {
+    color: var(--weekend-text);
+  }
+
+  .payday-tag {
+    font-size: 0.65rem;
+    background: var(--warning-bg);
+    color: var(--warning);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .day-body {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .day-pay {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .day-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .mini-tag {
+    font-size: 0.68rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  .mini-tag.double {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .mini-tag.ot {
+    background: rgba(59, 130, 246, 0.18);
+    color: #60a5fa;
+  }
+
+  .mini-tag.extra {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn:hover {
+    background: var(--surface-hover);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .btn-danger:hover {
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .switch-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .info-banner {
+    font-size: 0.8rem;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .info-banner strong {
+    color: var(--accent);
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .extras-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .extra-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 34px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .remove-extra {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: none;
+    border-radius: 8px;
+    height: 36px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .modal-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin: 16px 0;
+    font-weight: 600;
+  }
+
+  .modal-total span:last-child {
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .weekdays, .days-grid {
+      grid-template-columns: repeat(7, minmax(84px, 1fr));
+      gap: 5px;
+    }
+    .day-cell {
+      min-height: 86px;
+      padding: 6px;
+    }
+    .card-amount {
+      font-size: 1.45rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Учёт смен и зарплаты</h1>
+      <p>Будни: 2 700 ₽ · Выходные после полной недели: 5 400 ₽ · Переработка: 600 ₽/ч</p>
+    </div>
+    <div class="month-nav">
+      <button id="prevMonth" title="Предыдущий месяц">◀</button>
+      <div class="month-label" id="monthLabel">Январь 2027</div>
+      <button id="nextMonth" title="Следующий месяц">▶</button>
+    </div>
+  </header>
+
+  <section class="summary-grid" id="summaryGrid">
+    <!-- Cards rendered via JS -->
+  </section>
+
+  <section class="calendar-wrapper">
+    <div class="weekdays">
+      <div>Пн</div>
+      <div>Вт</div>
+      <div>Ср</div>
+      <div>Чт</div>
+      <div>Пт</div>
+      <div>Сб</div>
+      <div>Вс</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="legend">
+      <span><i class="dot" style="background: var(--accent);"></i> Отработанный день</span>
+      <span><i class="dot" style="background: var(--warning);"></i> День выплаты (с переносом на пт)</span>
+      <span><i class="dot" style="background: #60a5fa;"></i> Переработка / доп. деньги</span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="btn" id="exportBtn">Экспорт JSON</button>
+      <button class="btn" id="importBtn">Импорт JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;">
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalDateTitle">1 января 2027</div>
+      <button class="close-btn" id="closeModal">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label class="switch-row">
+        <span><strong>Рабочий день (смена)</strong></span>
+        <input type="checkbox" id="workedCheckbox">
+      </label>
+    </div>
+
+    <div class="info-banner" id="rateExplanation"></div>
+
+    <div class="form-group">
+      <label for="overtimeInput">Переработка (часов × 600 ₽)</label>
+      <input type="number" id="overtimeInput" min="0" step="0.5" placeholder="0">
+    </div>
+
+    <div class="form-group">
+      <label>Дополнительные деньги (чаевые, бонусы и т.д.)</label>
+      <div class="extras-list" id="extrasList"></div>
+      <button type="button" class="btn" id="addExtraBtn" style="width: 100%;">+ Добавить строку доп. денег</button>
+    </div>
+
+    <div class="modal-total">
+      <span>Итого за день:</span>
+      <span id="modalDayTotal">0 ₽</span>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="clearDayBtn">Очистить день</button>
+      <button type="button" class="btn" id="cancelModalBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="saveDayBtn">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_RATE = 2700;
+  const DOUBLE_RATE = 5400;
+  const OT_RATE = 600;
+  const STORAGE_KEY = "work_salary_calendar_v1";
+
+  const MONTHS_RU = [
+    "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+  ];
+
+  const MONTHS_GEN = [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"
+  ];
+
+  let store = loadStore();
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  let activeDateKey = null;
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function formatDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseDateKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(date, days) {
+    const res = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    res.setDate(res.getDate() + days);
+    return res;
+  }
+
+  function formatMoney(num) {
+    return num.toLocaleString("ru-RU") + " ₽";
+  }
+
+  function formatShortDate(date) {
+    return `${date.getDate()} ${MONTHS_GEN[date.getMonth()]}`;
+  }
+
+  // Monday = 0 ... Sunday = 6
+  function getIsoWeekday(date) {
+    return (date.getDay() + 6) % 7;
+  }
+
+  function isWeekend(date) {
+    const wd = getIsoWeekday(date);
+    return wd === 5 || wd === 6;
+  }
+
+  // Check if all Mon-Fri of the week containing `date` are marked worked
+  function isFullWorkWeek(date) {
+    const wd = getIsoWeekday(date);
+    const monday = addDays(date, -wd);
+    for (let i = 0; i < 5; i++) {
+      const d = addDays(monday, i);
+      const entry = store[formatDateKey(d)];
+      if (!entry || !entry.worked) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function getDayBasePay(date, worked) {
+    if (!worked) return 0;
+    if (isWeekend(date)) {
+      return isFullWorkWeek(date) ? DOUBLE_RATE : BASE_RATE;
+    }
+    return BASE_RATE;
+  }
+
+  function getDayTotal(date, entry) {
+    if (!entry) return 0;
+    const base = getDayBasePay(date, Boolean(entry.worked));
+    const ot = (Number(entry.overtime) || 0) * OT_RATE;
+    const extrasSum = (entry.extras || []).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+    return base + ot + extrasSum;
+  }
+
+  // Adjust payout date: if Sat -> Fri (-1), if Sun -> Fri (-2)
+  function adjustToFridayIfWeekend(date) {
+    const wd = getIsoWeekday(date);
+    if (wd === 5) return addDays(date, -1);
+    if (wd === 6) return addDays(date, -2);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  // Get payout periods for a given month (year, monthIndex)
+  // Period 1: from day after previous month's 2nd payout up to adjusted 15th of current month
+  // Period 2: from day after adjusted 15th of current month up to adjusted last day of current month
+  function getMonthPeriods(year, month) {
+    const prevMonthLastDay = new Date(year, month, 0);
+    const prevPayout2 = adjustToFridayIfWeekend(prevMonthLastDay);
+    const p1Start = addDays(prevPayout2, 1);
+
+    const fifteenth = new Date(year, month, 15);
+    const p1End = adjustToFridayIfWeekend(fifteenth);
+
+    const p2Start = addDays(p1End, 1);
+    const currMonthLastDay = new Date(year, month + 1, 0);
+    const p2End = adjustToFridayIfWeekend(currMonthLastDay);
+
+    return {
+      p1: { start: p1Start, end: p1End, payoutDate: p1End },
+      p2: { start: p2Start, end: p2End, payoutDate: p2End }
+    };
+  }
+
+  function sumRange(startDate, endDate) {
+    let total = 0;
+    let shifts = 0;
+    let otHours = 0;
+    let extras = 0;
+
+    let cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    const end = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+
+    while (cur <= end) {
+      const entry = store[formatDateKey(cur)];
+      if (entry) {
+        if (entry.worked) shifts++;
+        otHours += Number(entry.overtime) || 0;
+        extras += (entry.extras || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        total += getDayTotal(cur, entry);
+      }
+      cur = addDays(cur, 1);
+    }
+
+    return { total, shifts, otHours, extras };
+  }
+
+  function renderSummary() {
+    const periods = getMonthPeriods(currentYear, currentMonth);
+    const stats1 = sumRange(periods.p1.start, periods.p1.end);
+    const stats2 = sumRange(periods.p2.start, periods.p2.end);
+
+    const monthStart = new Date(currentYear, currentMonth, 1);
+    const monthEnd = new Date(currentYear, currentMonth + 1, 0);
+    const monthStats = sumRange(monthStart, monthEnd);
+
+    const grid = document.getElementById("summaryGrid");
+    grid.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1-я выплата (аванс)</span>
+          <span class="badge badge-warn">Выплата: ${formatShortDate(periods.p1.payoutDate)}</span>
+        </div>
+        <div class="card-amount">${formatMoney(stats1.total)}</div>
+        <div class="card-meta">
+          <span>Период: ${formatShortDate(periods.p1.start)} — ${formatShortDate(periods.p1.end)}</span>
+          <span>Смен: ${stats1.shifts} · Переработка: ${stats1.otHours} ч · Доп: ${formatMoney(stats1.extras)}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2-я выплата (зарплата)</span>
+          <span class="badge badge-warn">Выплата: ${formatShortDate(periods.p2.payoutDate)}</span>
+        </div>
+        <div class="card-amount">${formatMoney(stats2.total)}</div>
+        <div class="card-meta">
+          <span>Период: ${formatShortDate(periods.p2.start)} — ${formatShortDate(periods.p2.end)}</span>
+          <span>Смен: ${stats2.shifts} · Переработка: ${stats2.otHours} ч · Доп: ${formatMoney(stats2.extras)}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Всего за ${MONTHS_RU[currentMonth].toLowerCase()}</span>
+          <span class="badge">Календарный месяц</span>
+        </div>
+        <div class="card-amount">${formatMoney(monthStats.total)}</div>
+        <div class="card-meta">
+          <span>Смен в месяце: ${monthStats.shifts}</span>
+          <span>Переработка: ${monthStats.otHours} ч · Доп: ${formatMoney(monthStats.extras)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCalendar() {
+    document.getElementById("monthLabel").textContent = `${MONTHS_RU[currentMonth]} ${currentYear}`;
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+
+    const firstOfMonth = new Date(currentYear, currentMonth, 1);
+    const startOffset = getIsoWeekday(firstOfMonth);
+    const gridStart = addDays(firstOfMonth, -startOffset);
+
+    const lastOfMonth = new Date(currentYear, currentMonth + 1, 0);
+    const totalDaysInMonth = lastOfMonth.getDate();
+    const totalCells = Math.ceil((startOffset + totalDaysInMonth) / 7) * 7;
+
+    // Collect payout dates around visible range
+    const payoutKeys = new Set();
+    [-1, 0, 1].forEach(offset => {
+      const d = new Date(currentYear, currentMonth + offset, 1);
+      const p = getMonthPeriods(d.getFullYear(), d.getMonth());
+      payoutKeys.add(formatDateKey(p.p1.payoutDate));
+      payoutKeys.add(formatDateKey(p.p2.payoutDate));
+    });
+
+    for (let i = 0; i < totalCells; i++) {
+      const date = addDays(gridStart, i);
+      const key = formatDateKey(date);
+      const entry = store[key];
+      const inCurrentMonth = date.getMonth() === currentMonth;
+      const weekend = isWeekend(date);
+      const isPayday = payoutKeys.has(key);
+
+      const cell = document.createElement("div");
+      cell.className = "day-cell";
+      if (!inCurrentMonth) cell.classList.add("other-month");
+      if (weekend) cell.classList.add("is-weekend");
+      if (entry && entry.worked) cell.classList.add("worked");
+      if (isPayday) cell.classList.add("payday");
+
+      const dayTotal = getDayTotal(date, entry);
+      const basePay = entry && entry.worked ? getDayBasePay(date, true) : 0;
+      const ot = entry ? Number(entry.overtime) || 0 : 0;
+      const extras = entry && entry.extras ? entry.extras : [];
+      const extrasSum = extras.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      let tagsHtml = "";
+      if (entry && entry.worked) {
+        if (weekend && basePay === DOUBLE_RATE) {
+          tagsHtml += `<span class="mini-tag double">×2 (5 400)</span>`;
+        } else {
+          tagsHtml += `<span class="mini-tag">Смена</span>`;
+        }
+      }
+      if (ot > 0) {
+        tagsHtml += `<span class="mini-tag ot">+${ot}ч</span>`;
+      }
+      if (extrasSum > 0) {
+        tagsHtml += `<span class="mini-tag extra">+${extrasSum.toLocaleString("ru-RU")}₽</span>`;
+      }
+
+      cell.innerHTML = `
+        <div class="day-top">
+          <span class="day-num">${date.getDate()}</span>
+          ${isPayday ? `<span class="payday-tag">Выплата</span>` : ""}
+        </div>
+        <div class="day-body">
+          ${dayTotal > 0 ? `<div class="day-pay">${formatMoney(dayTotal)}</div>` : ""}
+          <div class="day-tags">${tagsHtml}</div>
+        </div>
+      `;
+
+      cell.addEventListener("click", () => openModal(key));
+      grid.appendChild(cell);
+    }
+  }
+
+  // Modal logic
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const workedCheckbox = document.getElementById("workedCheckbox");
+  const overtimeInput = document.getElementById("overtimeInput");
+  const extrasList = document.getElementById("extrasList");
+  const rateExplanation = document.getElementById("rateExplanation");
+  const modalDayTotal = document.getElementById("modalDayTotal");
+
+  function openModal(dateKey) {
+    activeDateKey = dateKey;
+    const date = parseDateKey(dateKey);
+    const entry = store[dateKey] || { worked: false, overtime: 0, extras: [] };
+
+    document.getElementById("modalDateTitle").textContent =
+      `${date.getDate()} ${MONTHS_GEN[date.getMonth()]} ${date.getFullYear()}`;
+
+    workedCheckbox.checked = Boolean(entry.worked);
+    overtimeInput.value = entry.overtime || "";
+
+    extrasList.innerHTML = "";
+    (entry.extras || []).forEach(item => addExtraRow(item.amount, item.note));
+
+    updateModalPreview();
+    modalBackdrop.classList.add("open");
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove("open");
+    activeDateKey = null;
+  }
+
+  function addExtraRow(amount = "", note = "") {
+    const row = document.createElement("div");
+    row.className = "extra-row";
+    row.innerHTML = `
+      <input type="number" class="extra-amount" placeholder="Сумма ₽" value="${amount}">
+      <input type="text" class="extra-note" placeholder="Заметка (напр. чаевые)" value="${String(note).replace(/"/g, '&quot;')}">
+      <button type="button" class="remove-extra" title="Удалить">×</button>
+    `;
+    row.querySelector(".extra-amount").addEventListener("input", updateModalPreview);
+    row.querySelector(".remove-extra").addEventListener("click", () => {
+      row.remove();
+      updateModalPreview();
+    });
+    extrasList.appendChild(row);
+  }
+
+  function collectModalData() {
+    const extras = [];
+    extrasList.querySelectorAll(".extra-row").forEach(row => {
+      const amount = Number(row.querySelector(".extra-amount").value) || 0;
+      const note = row.querySelector(".extra-note").value.trim();
+      if (amount !== 0 || note !== "") {
+        extras.push({ amount, note });
+      }
+    });
+
+    return {
+      worked: workedCheckbox.checked,
+      overtime: Number(overtimeInput.value) || 0,
+      extras
+    };
+  }
+
+  function updateModalPreview() {
+    if (!activeDateKey) return;
+    const date = parseDateKey(activeDateKey);
+    const draft = collectModalData();
+    const weekend = isWeekend(date);
+    const fullWeek = isFullWorkWeek(date);
+
+    if (weekend) {
+      if (fullWeek) {
+        rateExplanation.innerHTML = `Выходной день: все будни этой недели (пн–пт) отработаны — ставка за смену <strong>5 400 ₽</strong>.`;
+      } else {
+        rateExplanation.innerHTML = `Выходной день: отработаны не все будни этой недели (пн–пт) — ставка за смену <strong>2 700 ₽</strong>.`;
+      }
+    } else {
+      rateExplanation.innerHTML = `Будний день: фиксированная ставка за смену <strong>2 700 ₽</strong>.`;
+    }
+
+    const total = getDayTotal(date, draft);
+    modalDayTotal.textContent = formatMoney(total);
+  }
+
+  workedCheckbox.addEventListener("change", updateModalPreview);
+  overtimeInput.addEventListener("input", updateModalPreview);
+  document.getElementById("addExtraBtn").addEventListener("click", () => addExtraRow());
+  document.getElementById("closeModal").addEventListener("click", closeModal);
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+  modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.getElementById("saveDayBtn").addEventListener("click", () => {
+    if (!activeDateKey) return;
+    const data = collectModalData();
+    if (!data.worked && data.overtime === 0 && data.extras.length === 0) {
+      delete store[activeDateKey];
+    } else {
+      store[activeDateKey] = data;
+    }
+    saveStore();
+    closeModal();
+    renderAll();
+  });
+
+  document.getElementById("clearDayBtn").addEventListener("click", () => {
+    if (!activeDateKey) return;
+    delete store[activeDateKey];
+    saveStore();
+    closeModal();
+    renderAll();
+  });
+
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    currentMonth--;
+    if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    }
+    renderAll();
+  });
+
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    currentMonth++;
+    if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    }
+    renderAll();
+  });
+
+  // Export & Import JSON backup
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `salary-calendar-backup-${formatDateKey(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importBtn").addEventListener("click", () => {
+    document.getElementById("importFile").click();
+  });
+
+  document.getElementById("importFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (typeof parsed === "object" && parsed !== null) {
+          store = parsed;
+          saveStore();
+          renderAll();
+          alert("Данные успешно загружены!");
+        }
+      } catch (err) {
+        alert("Ошибка при чтении файла.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  function renderAll() {
+    renderSummary();
+    renderCalendar();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
