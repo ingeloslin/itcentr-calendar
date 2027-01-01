@@ -1,4 +1,5 @@
 /* === Цвета и скругления: меняй здесь === */
+/* палитра */
 :root {
   --extra: #2563eb;
   --danger: #ef4444;
@@ -19,12 +20,14 @@
   color-scheme: dark;
 }
 
+/* сброс отступов браузера */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* фон, шрифт, поля страницы */
 body {
   background-color: var(--bg);
   color: var(--text);
@@ -34,12 +37,14 @@ body {
   padding: calc(16px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom));
 }
 
+/* ширина и центрирование */
 .container {
   max-width: 1120px;
   margin: 0 auto;
 }
 
 /* === Шапка === */
+/* расположение шапки */
 header {
   display: flex;
   flex-wrap: wrap;
@@ -53,18 +58,21 @@ header {
   margin-bottom: 16px;
 }
 
+/* название */
 .title-block h1 {
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
+/* строка со ставками */
 .title-block p {
   font-size: 0.875rem;
   color: var(--text-muted);
   margin-top: 4px;
 }
 
+/* переключатель месяца */
 .month-nav {
   display: flex;
   align-items: center;
@@ -75,6 +83,7 @@ header {
   padding: 4px;
 }
 
+/* стрелки */
 .month-nav button {
   background: transparent;
   border: none;
@@ -88,10 +97,12 @@ header {
   border-radius: 50%;
 }
 
+/* стрелка под курсором */
 .month-nav button:hover {
   background: var(--surface-hover);
 }
 
+/* название месяца */
 .month-label {
   font-weight: 600;
   min-width: 140px;
@@ -100,6 +111,7 @@ header {
 }
 
 /* === Карточки выплат === */
+/* сетка карточек */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -107,6 +119,7 @@ header {
   margin-bottom: 24px;
 }
 
+/* карточка */
 .card {
   background: var(--surface);
   border-radius: var(--radius);
@@ -114,6 +127,7 @@ header {
   border: 0;
 }
 
+/* заголовок и дата выплаты */
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -123,12 +137,14 @@ header {
   gap: 4px;
 }
 
+/* название выплаты */
 .card-title {
   font-size: 0.85rem;
   color: var(--text-muted);
   font-weight: 500;
 }
 
+/* плашка */
 .badge {
   font-size: 0.75rem;
   padding: 3px 8px;
@@ -138,11 +154,13 @@ header {
   color: var(--accent);
 }
 
+/* жёлтая плашка */
 .badge-warn {
   background: var(--warning-bg);
   color: var(--warning);
 }
 
+/* крупная сумма */
 .card-amount {
   font-size: 1.75rem;
   font-weight: 700;
@@ -150,6 +168,7 @@ header {
   margin-bottom: 6px;
 }
 
+/* детали под суммой */
 .card-meta {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -159,6 +178,7 @@ header {
 }
 
 /* === Календарь === */
+/* блок календаря */
 .calendar-wrapper {
   background: var(--surface);
   border-radius: var(--radius);
@@ -168,6 +188,7 @@ header {
   padding: 10px;
 }
 
+/* строка дней недели */
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(110px, 1fr));
@@ -179,16 +200,19 @@ header {
   color: var(--text-muted);
 }
 
+/* сб и вс красным */
 .weekdays div:nth-child(6), .weekdays div:nth-child(7) {
   color: var(--weekend-text);
 }
 
+/* 7 колонок дней */
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(110px, 1fr));
   gap: 8px;
 }
 
+/* клетка дня */
 .day-cell {
   background: var(--bg);
   min-height: 104px;
@@ -206,40 +230,48 @@ header {
   -webkit-user-select: none;
 }
 
+/* под курсором */
 .day-cell:hover {
   background: var(--surface-hover);
   border-color: var(--border);
 }
 
+/* день соседнего месяца */
 .day-cell.other-month {
   opacity: 0.4;
 }
 
+/* отработанный день */
 .day-cell.worked {
   border-color: var(--accent);
   background: rgba(16, 185, 129, 0.08);
 }
 
+/* день выплаты */
 .day-cell.payday {
   box-shadow: none;
   border-color: var(--warning);
 }
 
+/* число и плашка выплаты */
 .day-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
+/* число */
 .day-num {
   font-weight: 700;
   font-size: 0.9rem;
 }
 
+/* число выходного */
 .day-cell.is-weekend .day-num {
   color: var(--weekend-text);
 }
 
+/* плашка "Выплата" */
 .payday-tag {
   font-size: 0.65rem;
   background: var(--warning-bg);
@@ -249,6 +281,7 @@ header {
   font-weight: 600;
 }
 
+/* сумма и метки */
 .day-body {
   margin-top: 6px;
   display: flex;
@@ -256,18 +289,21 @@ header {
   gap: 3px;
 }
 
+/* сумма за день */
 .day-pay {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--accent);
 }
 
+/* ряд меток */
 .day-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
 }
 
+/* обычная метка */
 .mini-tag {
   font-size: 0.68rem;
   padding: 1px 5px;
@@ -276,23 +312,27 @@ header {
   color: var(--text-muted);
 }
 
+/* двойная ставка */
 .mini-tag.double {
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 600;
 }
 
+/* переработка */
 .mini-tag.ot {
   background: rgba(59, 130, 246, 0.18);
   color: #60a5fa;
 }
 
+/* доп. деньги */
 .mini-tag.extra {
   background: var(--warning-bg);
   color: var(--warning);
 }
 
 /* === Легенда и кнопки === */
+/* нижняя панель */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -302,6 +342,7 @@ header {
   margin-top: 16px;
 }
 
+/* легенда */
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -310,12 +351,14 @@ header {
   color: var(--text-muted);
 }
 
+/* пункт легенды */
 .legend span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
+/* кружок легенды */
 .dot {
   width: 10px;
   height: 10px;
@@ -323,6 +366,7 @@ header {
   display: inline-block;
 }
 
+/* кнопка */
 .btn {
   background: var(--surface);
   color: var(--text);
@@ -336,30 +380,36 @@ header {
   border-radius: 12px;
 }
 
+/* кнопка под курсором */
 .btn:hover {
   background: var(--surface-hover);
 }
 
+/* главная кнопка */
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
 }
 
+/* она под курсором */
 .btn-primary:hover {
   background: var(--primary-hover);
 }
 
+/* опасное действие */
 .btn-danger {
   color: var(--danger);
   border-color: rgba(239, 68, 68, 0.3);
 }
 
+/* оно под курсором */
 .btn-danger:hover {
   background: rgba(239, 68, 68, 0.12);
 }
 
 /* === Окно дня === */
+/* затемнение */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -371,10 +421,12 @@ header {
   z-index: 50;
 }
 
+/* окно открыто */
 .modal-backdrop.open {
   display: flex;
 }
 
+/* само окно */
 .modal {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -387,6 +439,7 @@ header {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
 }
 
+/* шапка окна */
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -396,11 +449,13 @@ header {
   border-bottom: 1px solid var(--border);
 }
 
+/* дата */
 .modal-title {
   font-size: 1.15rem;
   font-weight: 700;
 }
 
+/* крестик */
 .close-btn {
   background: transparent;
   border: none;
@@ -410,10 +465,12 @@ header {
   line-height: 1;
 }
 
+/* блок формы */
 .form-group {
   margin-bottom: 16px;
 }
 
+/* подпись поля */
 .form-group label {
   display: block;
   font-size: 0.85rem;
@@ -421,6 +478,7 @@ header {
   margin-bottom: 6px;
 }
 
+/* строка "Рабочий день" */
 .switch-row {
   display: flex;
   align-items: center;
@@ -432,6 +490,7 @@ header {
   cursor: pointer;
 }
 
+/* галочка */
 .switch-row input[type="checkbox"] {
   width: 20px;
   height: 20px;
@@ -439,6 +498,7 @@ header {
   cursor: pointer;
 }
 
+/* пояснение по ставке */
 .info-banner {
   font-size: 0.8rem;
   padding: 10px 12px;
@@ -449,10 +509,12 @@ header {
   margin-bottom: 16px;
 }
 
+/* сумма ставки */
 .info-banner strong {
   color: var(--accent);
 }
 
+/* поля ввода (16px, чтобы iPhone не зумил) */
 input[type="number"], input[type="text"] {
   width: 100%;
   background: var(--bg);
@@ -464,11 +526,13 @@ input[type="number"], input[type="text"] {
   min-height: 44px;
 }
 
+/* активное поле */
 input:focus {
   outline: none;
   border-color: var(--primary);
 }
 
+/* список допов */
 .extras-list {
   display: flex;
   flex-direction: column;
@@ -476,6 +540,7 @@ input:focus {
   margin-bottom: 10px;
 }
 
+/* строка допа */
 .extra-row {
   display: grid;
   grid-template-columns: 110px 1fr 34px;
@@ -483,6 +548,7 @@ input:focus {
   align-items: center;
 }
 
+/* удалить строку */
 .remove-extra {
   background: rgba(239, 68, 68, 0.15);
   color: var(--danger);
@@ -493,6 +559,7 @@ input:focus {
   height: 44px;
 }
 
+/* итог дня */
 .modal-total {
   display: flex;
   justify-content: space-between;
@@ -504,75 +571,91 @@ input:focus {
   font-weight: 600;
 }
 
+/* сумма итога */
 .modal-total span:last-child {
   font-size: 1.2rem;
   color: var(--accent);
 }
 
+/* кнопки окна */
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
+/* шрифт как на странице */
 button, input {
   font-family: inherit;
 }
 
+/* без зума по двойному тапу и серой вспышки */
 button, .day-cell, .switch-row {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* выделенный итог месяца */
 .card:nth-child(3) {
   background: var(--accent);
   color: var(--bg);
 }
 
+/* тёмный текст итога месяца */
 .card:nth-child(3) :is(.card-title, .card-meta, .card-amount) {
   color: var(--bg);
 }
 
+/* его плашка */
 .card:nth-child(3) .badge {
   background: rgba(16,32,31,.12);
   color: var(--bg);
 }
 
+/* колонки равной ширины */
 .weekdays, .days-grid {
   grid-template-columns: repeat(7,minmax(0,1fr));
   gap: 6px;
 }
 
+/* выбрана клавиатурой */
 .day-cell:focus-visible {
   outline: 2px solid var(--text);
 }
 
+/* заливка отработанного дня */
 .day-cell.worked, .day-cell.worked:hover {
   background: var(--accent);
   border-color: var(--accent);
 }
 
+/* выплата в отработанный день */
 .day-cell.worked.payday {
   border-color: var(--warning);
 }
 
+/* тёмный текст на заливке */
 .day-cell.worked :is(.day-num, .day-pay) {
   color: var(--bg);
 }
 
+/* метки на заливке */
 .day-cell.worked .mini-tag {
   background: rgba(16,32,31,.13);
   color: var(--bg);
 }
 
+/* только для телефона */
 .pay-short, .marks {
   display: none;
 }
 
+/* тёмный текст на мятном */
 .btn-primary, .btn-primary:hover {
   color: var(--bg);
 }
 
+/* всплывашка */
 .toast {
   position: fixed;
   left: 12px;
@@ -592,10 +675,12 @@ button, .day-cell, .switch-row {
   z-index: 40;
 }
 
+/* она видна */
 .toast.show {
   display: flex;
 }
 
+/* кнопка "Отменить" */
 .toast button {
   border: 0;
   background: var(--bg);
@@ -606,33 +691,41 @@ button, .day-cell, .switch-row {
   font-weight: 700;
 }
 
+/* прыжок клетки при отметке */
 .day-cell.pop {
   animation: pop .25s;
 }
 
+/* цвет отработанного дня */
 .dot-worked {
   background: var(--accent);
 }
 
+/* цвет выплаты */
 .dot-payday {
   background: var(--warning);
 }
 
+/* цвет переработки и допов */
 .dot-extra {
   background: var(--extra);
 }
 
+/* кнопки экспорта и импорта */
 .toolbar-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
+/* на всю ширину */
 .btn-block {
   width: 100%;
 }
 
+/* Анимация прыжка */
 @keyframes pop { 50%{transform:scale(.9)} }
+/* Без анимации, если она отключена в системе */
 @media (prefers-reduced-motion:reduce) {.day-cell.pop{animation:none}
 }
 
@@ -644,61 +737,74 @@ button, .day-cell, .switch-row {
 
 /* === Телефон === */
 @media (max-width: 640px) {
+  /* Телефон: расположение шапки */
   header {
     justify-content: center;
     text-align: center;
   }
 
+  /* Телефон: название */
   .title-block h1 {
     font-size: 1.3rem;
   }
 
+  /* Телефон: строка со ставками */
   .title-block p {
     font-size: .75rem;
   }
 
+  /* Телефон: переключатель месяца */
   .month-nav {
     width: 100%;
     justify-content: space-between;
   }
 
+  /* Телефон: сетка карточек */
   .summary-grid {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-bottom: 12px;
   }
 
+  /* Телефон: карточка */
   .card {
     padding: 14px;
     border-radius: 18px;
   }
 
+  /* Телефон: выделенный итог месяца */
   .card:nth-child(3) {
     grid-column: 1/-1;
     order: -1;
   }
 
+  /* Телефон: сумма месяца крупнее */
   .card:nth-child(3) .card-amount {
     font-size: 2.1rem;
   }
 
+  /* Телефон: крупная сумма */
   .card-amount {
     font-size: 1.35rem;
   }
 
+  /* Телефон: детали под суммой */
   .card-meta {
     font-size: .72rem;
   }
 
+  /* Телефон: блок календаря */
   .calendar-wrapper {
     padding: 6px;
     margin: 0 -4px;
   }
 
+  /* Телефон: колонки равной ширины */
   .weekdays, .days-grid {
     gap: 3px;
   }
 
+  /* Телефон: клетка дня */
   .day-cell {
     min-height: 62px;
     padding: 5px 2px;
@@ -706,22 +812,27 @@ button, .day-cell, .switch-row {
     text-align: center;
   }
 
+  /* Телефон: число и плашка выплаты */
   .day-top {
     justify-content: center;
   }
 
+  /* Телефон: прячем то, что не влезает */
   .payday-tag, .day-tags, .pay-full {
     display: none;
   }
 
+  /* Телефон: короткая сумма */
   .pay-short {
     display: inline;
   }
 
+  /* Телефон: сумма за день */
   .day-pay {
     font-size: .72rem;
   }
 
+  /* Телефон: точки под суммой */
   .marks {
     display: flex;
     justify-content: center;
@@ -729,6 +840,7 @@ button, .day-cell, .switch-row {
     min-height: 6px;
   }
 
+  /* Телефон: точка выплаты */
   .marks i {
     width: 6px;
     height: 6px;
@@ -736,19 +848,23 @@ button, .day-cell, .switch-row {
     background: var(--warning);
   }
 
+  /* Телефон: синяя точка переработки и допов */
   .marks i.ot, .day-cell.worked .marks i.ot {
     background: var(--extra);
   }
 
+  /* Телефон: точки на заливке */
   .day-cell.worked .marks i {
     background: var(--bg);
   }
 
+  /* Телефон: затемнение */
   .modal-backdrop {
     align-items: flex-end;
     padding: 0;
   }
 
+  /* Телефон: само окно */
   .modal {
     max-width: none;
     border-radius: 24px 24px 0 0;
@@ -757,11 +873,13 @@ button, .day-cell, .switch-row {
     padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
   }
 
+  /* Телефон: кнопки одной ширины */
   .modal-actions .btn {
     flex: 1;
     padding: 8px 6px;
   }
 
+  /* Телефон: строка допа */
   .extra-row {
     grid-template-columns: 96px minmax(0,1fr) 40px;
   }
